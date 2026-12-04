@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "alg": "AES-256-GCM",
+  "kdf": "PBKDF2-SHA256",
+  "iter": 600000,
+  "salt": "WoW8r3MswnAlCjA9x02ezQ==",
+  "worker": ""
+}

@@ -17,7 +17,7 @@
 
 
 <link rel="stylesheet" href="/styles/icons.css?v=1">
-<link rel="stylesheet" href="/styles/main.css?v=6">
+<link rel="stylesheet" href="/styles/main.css?v=8">
 
 
 <style>:root{--accent-color:#28df99;}</style>
@@ -365,7 +365,7 @@
 </header>
 <!-- <a href="#" id="back-to-top" style="display: inline;"> ^ </a> -->
 
-<article class="mod-post mod-post__type-post">
+<article class="mod-post mod-post__type-post mod-post--memos">
 
     <header>
         <h1 class="mod-post__title">日记</h1>
@@ -385,69 +385,92 @@
         </div>
 
         
-        <section id="calendar-block" style="display:none;">
+        <div id="diary-content" style="display:none;">
+            <div class="diary-bar">
+                <span class="diary-bar__status">已解锁</span>
+                <span class="diary-bar__spacer"></span>
+                <button type="button" id="diary-export-btn" class="diary-bar__btn"
+                    title="下载未加密的 memos.json">导出明文</button>
+                <button type="button" id="diary-lock-btn" class="diary-bar__btn diary-bar__btn--accent"
+                    title="清除本页缓存并回到密码框">锁定</button>
+            </div>
+
+            <div class="diary-tools" id="diary-tools">
+                <input type="search" id="diary-search" class="diary-search" placeholder="搜索日记…"
+                    autocomplete="off" spellcheck="false" aria-label="搜索日记">
+                <input type="date" id="diary-date" class="diary-date" aria-label="按日期筛选">
+                <button type="button" id="diary-latest" class="diary-tool-btn">回到最新</button>
+            </div>
+
+            <div class="diary-filter" id="diary-filter" style="display:none;"></div>
+
+            <div class="memos-list" id="memos-list"></div>
+            <p class="memos-empty" id="memos-empty" style="display:none;"></p>
+
+            <button type="button" id="memo-load-more" class="memo-load-more">加载更早的 30 天</button>
+
+            
+            <section class="heatmap-block" id="heatmap-block">
+                <button type="button" class="heatmap-toggle" id="heatmap-toggle" aria-expanded="false">
+                    <span class="heatmap-toggle__arrow" id="heatmap-toggle-arrow">▸</span>
+                    <span>日记足迹</span>
+                    <span class="heatmap-toggle__meta" id="heatmap-toggle-meta"></span>
+                </button>
+                <div class="heatmap-panel" id="heatmap-panel" style="display:none;">
+                    <div class="heatmap-nav" id="heatmap-nav"></div>
+                    <div class="heatmap-wrap">
+                        <div id="heatmap-root"></div>
+                        <div class="heatmap-footer">
+                            <span id="heatmap-total"></span>
+                            <div class="heatmap-legend">
+                                <span>少</span>
+                                <span class="heatmap-legend-cell" data-level="0" style="background:#ebedf0;"></span>
+                                <span class="heatmap-legend-cell" data-level="1" style="background:#9be9a8;"></span>
+                                <span class="heatmap-legend-cell" data-level="2" style="background:#40c463;"></span>
+                                <span class="heatmap-legend-cell" data-level="3" style="background:#28df99;"></span>
+                                <span class="heatmap-legend-cell" data-level="4" style="background:#1a9f6b;"></span>
+                                <span>多</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        
+        <section id="calendar-block" class="cal-block is-collapsed" style="display:none;">
             <div class="cal-head">
+                <button type="button" class="cal-toggle" id="cal-toggle" aria-expanded="false">
+                    <span class="cal-toggle__arrow" id="cal-toggle-arrow">▸</span> 时间块
+                </button>
                 <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="上个月">←</button>
                 <span class="cal-month" id="cal-month"></span>
                 <button type="button" class="cal-nav-btn" id="cal-next" aria-label="下个月">→</button>
+                <button type="button" class="cal-nav-btn cal-nav-btn--text" id="cal-today">本月</button>
                 <span class="cal-summary" id="cal-summary"></span>
             </div>
-            <div class="cal-scroll">
-                <div class="cal-grid" id="cal-grid"></div>
-            </div>
-            <div class="cal-foot">
-                <div class="cal-legend" id="cal-legend"></div>
-            </div>
-            <div class="cal-editor" id="cal-editor" style="display:none;">
-                <span class="cal-editor__label">画笔</span>
-                <span id="cal-brushes"></span>
-                <span class="cal-editor__hint">点一下涂一格，按住拖能连着涂；右键格子可写具体内容</span>
-                <span class="cal-editor__status" id="cal-status"></span>
-            </div>
-            
-            <div class="cal-note-pop" id="cal-note-pop" style="display:none;">
-                <div class="cal-note-pop__head" id="cal-note-pop-head"></div>
-                <input type="text" id="cal-note-pop-input" maxlength="60" placeholder="写点具体内容…"
-                    autocomplete="off" spellcheck="false">
-                <div class="cal-note-pop__hint">回车保存 · Esc 取消 · 清空后回车就是删掉</div>
-            </div>
-        </section>
-
-        
-        <div id="diary-content" style="display:none;">
-            <div class="heatmap-nav" id="heatmap-nav"></div>
-
-            <div class="heatmap-wrap">
-                <div id="heatmap-root"></div>
-                <div class="heatmap-footer">
-                    <span id="heatmap-total"></span>
-                    <div class="heatmap-legend">
-                        <span>少</span>
-                        <span class="heatmap-legend-cell" style="background:#ebedf0;"></span>
-                        <span class="heatmap-legend-cell" style="background:#9be9a8;"></span>
-                        <span class="heatmap-legend-cell" style="background:#40c463;"></span>
-                        <span class="heatmap-legend-cell" style="background:#28df99;"></span>
-                        <span class="heatmap-legend-cell" style="background:#1a9f6b;"></span>
-                        <span>多</span>
-                    </div>
+            <div class="cal-body" id="cal-body">
+                <div class="cal-scroll">
+                    <div class="cal-grid" id="cal-grid"></div>
+                </div>
+                <div class="cal-foot">
+                    <div class="cal-legend" id="cal-legend"></div>
+                </div>
+                <div class="cal-editor" id="cal-editor" style="display:none;">
+                    <span class="cal-editor__label">画笔</span>
+                    <span id="cal-brushes"></span>
+                    <span class="cal-editor__hint">点一下涂一格，按住拖能连着涂；右键格子可写具体内容</span>
+                    <span class="cal-editor__status" id="cal-status"></span>
+                </div>
+                
+                <div class="cal-note-pop" id="cal-note-pop" style="display:none;">
+                    <div class="cal-note-pop__head" id="cal-note-pop-head"></div>
+                    <input type="text" id="cal-note-pop-input" maxlength="60" placeholder="写点具体内容…"
+                        autocomplete="off" spellcheck="false">
+                    <div class="cal-note-pop__hint">回车保存 · Esc 取消 · 清空后回车就是删掉</div>
                 </div>
             </div>
-
-            <div class="memos-list" id="memos-list"></div>
-
-            <div class="memo-pagination" id="memo-pagination">
-                <a href="javascript:void(0);" id="memo-prev-btn" class="disabled" onclick="memoPrevPage()">←
-                    更早的 5 条</a>
-                <span class="memo-page-info" id="memo-page-info"></span>
-                <a href="javascript:void(0);" id="memo-next-btn" onclick="memoNextPage()">更近的 5 条 →</a>
-            </div>
-
-            <div class="diary-actions">
-                <a href="javascript:void(0);" id="diary-export-btn" class="diary-lock__link">导出 memos.json</a>
-                <span class="diary-actions__sep">·</span>
-                <a href="javascript:void(0);" id="diary-lock-btn" class="diary-lock__link">锁定并清除本页缓存</a>
-            </div>
-        </div>
+        </section>
 
     </div>
 
@@ -484,9 +507,8 @@
         // 缓存的是派生出来的密钥（base64 只有 44 字符），不是明文。
         // 这样重新加密过之后旧密钥会解密失败，能明确提示，而不是默默显示旧内容。
         var SESSION_KEY = 'diary.key.v1';
-        // 一屏 5 条。点热力图某天时就从那天往后数 5 条 ——
-        // 列表是倒序的，正好是「那天以及它之前的 4 条」。
-        var MEMO_PAGE_SIZE = 5;
+        // 列表按天分组，一次展开最近 30 天；「加载更早」再放 30 天。
+        var MEMO_DAYS_PER_PAGE = 30;
         var COLLAPSE_HEIGHT = 160;
 
         // 日历槽的 AAD，必须与 tools/encrypt-diary.js 里的 CAL_AAD 逐字节一致。
@@ -499,12 +521,40 @@
         // 只有在这个地址上才开放涂格子；发布出去的页面是只读的。
         var EDIT_MODE = location.hostname === '127.0.0.1';
 
+        // ---------- 日记留言（朋友评论）----------
+        // 留言在浏览器里加密后交给 Cloudflare Worker 存（只存密文，见
+        // tools/comment-worker/worker.js）。评论密钥和日记密钥是两把：
+        // 日记每次重新加密都换 salt、密钥跟着变；评论的 salt 固定在公开的
+        // /images/comment-meta.json 里永不变——否则一发布旧留言就全解不开。
+        // 写操作要带 token（从评论密钥推出来），不知道密码就写不进来。
+        var COMMENT_META_URL = '/images/comment-meta.json';
+        var CKEY_KEY = 'diary.ckey.v1';               // 评论密钥的会话缓存（刷新恢复时没有密码，只靠它）
+        var MYCOMMENTS_KEY = 'diary.mycomments.v1';   // 自己刚发的，盖住 KV 读的同步延迟
+        var DELCOMMENTS_KEY = 'diary.delcomments.v1'; // 本次会话删过的 id
+        var NICK_KEY = 'diary.nick.v1';
+        var C_AD_PREFIX = 'gridea-diary/comment/v1|';      // 单条密文的 AAD 前缀，后接 uuid
+        var C_TOKEN_MSG = 'gridea-diary/comment-post/v1';  // 写操作 token 的 HMAC 消息
+        var COMMENT_MAX_TEXT = 150;
+        var COMMENT_MAX_NICK = 12;
+
         var lockPanel = document.getElementById('diary-lock');
         var contentPanel = document.getElementById('diary-content');
         var input = document.getElementById('diary-password');
         var unlockBtn = document.getElementById('diary-unlock');
         var msg = document.getElementById('diary-msg');
         if (!lockPanel || !contentPanel) return;
+
+        // 日记工具条吸顶在站点头下面，高度要量出来给 CSS 用
+        (function trackHeaderHeight() {
+            var head = document.querySelector('.mod-head');
+            if (!head) return;
+            function set() {
+                document.documentElement.style.setProperty('--memo-head-h', head.offsetHeight + 'px');
+            }
+            set();
+            setTimeout(set, 500);
+            window.addEventListener('resize', set);
+        })();
 
         var COLORS = ['#ebedf0', '#9be9a8', '#40c463', '#28df99', '#1a9f6b'];
         var MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -550,6 +600,33 @@
                 unlockBtn.textContent = busy ? '解密中…' : '解锁';
             }
             if (input) input.disabled = busy;
+        }
+
+        // ---------- 评论用的小工具 ----------
+        function uuidv4() {
+            if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+            var b = crypto.getRandomValues(new Uint8Array(16));
+            b[6] = (b[6] & 0x0f) | 0x40;
+            b[8] = (b[8] & 0x3f) | 0x80;
+            var h = '';
+            for (var i = 0; i < 16; i++) h += (b[i] + 0x100).toString(16).slice(1);
+            return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) +
+                '-' + h.slice(16, 20) + '-' + h.slice(20);
+        }
+
+        function hexOf(buf) {
+            var b = new Uint8Array(buf);
+            var s = '';
+            for (var i = 0; i < b.length; i++) s += (b[i] + 0x100).toString(16).slice(1);
+            return s;
+        }
+
+        function fmtCommentTime(ms) {
+            if (!ms || !isFinite(ms)) return '';
+            var d = new Date(ms);
+            var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+                ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
         }
 
         // ---------- 取密文 / 派生密钥 / 解密 ----------
@@ -630,117 +707,291 @@
             return '密码不对，或者文件已损坏。';
         }
 
-        // ---------- 显示窗口（热力图跳转也要用，所以放在外层）----------
-        // 原来这里是「第几页」，但窗口现在可以直接跳到中间（点热力图），
-        // 页码就没意义了，改成记「当前窗口是从第几条开始的」。
+        // ---------- 列表筛选：按天分组，一次展开 30 天 ----------
         var allItems = [];
-        var windowStart = 0;
+        var memoDays = [];
+        var visibleDayCount = MEMO_DAYS_PER_PAGE;
+        var activeDate = '';
+        var activeQuery = '';
+        var diaryDates = {};   // 有日记的日期，用来给日历日头画小点
 
-        function showWindow(start) {
-            var last = Math.max(0, allItems.length - MEMO_PAGE_SIZE);
-            if (!(start >= 0)) start = 0;
-            if (start > last) start = last;
-            windowStart = start;
-
-            var end = start + MEMO_PAGE_SIZE;
-            for (var i = 0; i < allItems.length; i++) {
-                if (i >= start && i < end) allItems[i].classList.remove('memo-hide');
-                else allItems[i].classList.add('memo-hide');
-            }
-
-            var prevBtn = document.getElementById('memo-prev-btn');
-            var nextBtn = document.getElementById('memo-next-btn');
-            var pageInfo = document.getElementById('memo-page-info');
-            var pag = document.getElementById('memo-pagination');
-
-            var hasOlder = end < allItems.length;
-            var hasNewer = start > 0;
-            if (prevBtn) prevBtn.className = hasOlder ? '' : 'disabled';
-            if (nextBtn) nextBtn.className = hasNewer ? '' : 'disabled';
-
-            if (pageInfo) {
-                if (!allItems.length) {
-                    pageInfo.textContent = '';
-                } else {
-                    var first = allItems[start].getAttribute('data-created');
-                    var lastDate = allItems[Math.min(end, allItems.length) - 1].getAttribute('data-created');
-                    pageInfo.textContent = (first === lastDate ? first : first + ' ~ ' + lastDate) +
-                        '（第 ' + (start + 1) + '–' + Math.min(end, allItems.length) +
-                        ' 条 / 共 ' + allItems.length + ' 条）';
-                }
-            }
-            if (pag) pag.style.display = allItems.length <= MEMO_PAGE_SIZE ? 'none' : '';
+        function isMemoVisible(el) {
+            if (el.classList.contains('memo-hide')) return false;
+            var day = el.closest ? el.closest('.memo-day') : null;
+            return !day || !day.classList.contains('memo-hide');
         }
 
-        window.memoNextPage = function () {   // 更近的 5 条
-            if (windowStart > 0) { showWindow(windowStart - MEMO_PAGE_SIZE); window.scrollTo(0, 0); }
-        };
-        window.memoPrevPage = function () {   // 更早的 5 条
-            if (windowStart + MEMO_PAGE_SIZE < allItems.length) {
-                showWindow(windowStart + MEMO_PAGE_SIZE);
-                window.scrollTo(0, 0);
+        function memoSearchText(el) {
+            if (el._searchText != null) return el._searchText;
+            var content = el.querySelector('.memo-content');
+            var tags = el.querySelectorAll('.memo-tag');
+            var text = content ? content.textContent : '';
+            for (var i = 0; i < tags.length; i++) text += ' ' + tags[i].textContent;
+            el._searchText = text.toLowerCase();
+            return el._searchText;
+        }
+
+        function setHash(date) {
+            try {
+                history.replaceState(null, '', location.pathname + location.search +
+                    (date ? '#' + date : ''));
+            } catch (e) { /* 忽略 */ }
+        }
+
+        function renderFilterChip() {
+            var box = document.getElementById('diary-filter');
+            if (!box) return;
+            if (!activeDate) { box.style.display = 'none'; box.innerHTML = ''; return; }
+            box.style.display = '';
+            box.innerHTML = '<span>只看 ' + esc(activeDate) + '</span>' +
+                '<button type="button" id="diary-filter-clear">清除</button>';
+            var btn = document.getElementById('diary-filter-clear');
+            if (btn) btn.addEventListener('click', function () { selectDate(''); });
+        }
+
+        /** 搜索、日期、加载进度三个条件合在一起决定哪些天/哪些条显示 */
+        function applyFilters() {
+            var q = activeQuery.trim().toLowerCase();
+            var anyVisible = false;
+
+            for (var i = 0; i < memoDays.length; i++) {
+                var dayEl = memoDays[i];
+                var dayDate = dayEl.getAttribute('data-date');
+                var dateOk = !activeDate || dayDate === activeDate;
+                var limitOk = !!q || !!activeDate || i < visibleDayCount;
+                var items = dayEl.querySelectorAll('.memo-item');
+                var dayVisible = false;
+
+                for (var j = 0; j < items.length; j++) {
+                    var el = items[j];
+                    var queryOk = !q || memoSearchText(el).indexOf(q) >= 0;
+                    var hide = !dateOk || !queryOk || !limitOk;
+                    el.classList.toggle('memo-hide', hide);
+                    if (!hide) { dayVisible = true; anyVisible = true; }
+                }
+                dayEl.classList.toggle('memo-hide', !dayVisible);
             }
-        };
 
-        // 点热力图某天 → 显示「那天以及之前的 4 条」，并高亮那天最新的一条。
-        // 列表按日期倒序，所以第一个 data-created 等于该天的下标，就正好是
-        // 这天最新的一条；从这里往后取 5 条就是要求的窗口。
-        function jumpToDate(dateStr) {
-            var idx = -1;
-            for (var i = 0; i < allItems.length; i++) {
-                if (allItems[i].getAttribute('data-created') === dateStr) { idx = i; break; }
+            var empty = document.getElementById('memos-empty');
+            if (empty) {
+                if (!memoDays.length) {
+                    empty.textContent = '还没有日记';
+                    empty.style.display = '';
+                } else if (!anyVisible) {
+                    empty.textContent = q ? '没有找到匹配的日记。'
+                        : (activeDate ? '这天没有日记。' : '没有日记。');
+                    empty.style.display = '';
+                } else {
+                    empty.style.display = 'none';
+                }
             }
-            if (idx < 0) return;
 
-            showWindow(idx);
-            var el = allItems[idx];   // 窗口被夹到末尾时它仍然在窗口里，一定可见
-            var body = el.querySelector('.memo-body');
-            var btn = el.querySelector('.memo-expand-btn');
-            if (btn && body && body.classList.contains('collapsed')) btn.click();
+            var more = document.getElementById('memo-load-more');
+            if (more) {
+                var hasMore = !q && !activeDate && visibleDayCount < memoDays.length;
+                more.style.display = hasMore ? '' : 'none';
+            }
 
-            setTimeout(function () {
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.classList.add('memo-flash');
-                setTimeout(function () { el.classList.remove('memo-flash'); }, 2400);
-            }, 0);
+            renderFilterChip();
+            paintVisibleComments();
+        }
+
+        /** 选中某天：列表只看这天，日历翻到那个月，地址栏留个 #日期 */
+        function selectDate(date, scrollToList) {
+            activeDate = (date && isYmd(date)) ? date : '';
+            var dateInput = document.getElementById('diary-date');
+            if (dateInput) dateInput.value = activeDate;
+            setHash(activeDate);
+
+            if (activeDate && calData && calMonth) {
+                var y = parseInt(activeDate.slice(0, 4), 10);
+                var m = parseInt(activeDate.slice(5, 7), 10) - 1;
+                if (y && m >= 0 && m < 12 && (calMonth.y !== y || calMonth.m !== m)) {
+                    calMonth = { y: y, m: m };
+                    renderCalendar();
+                }
+            }
+
+            applyFilters();
+
+            if (activeDate) {
+                // 给筛选出来的第一条闪一下，视觉上知道落到哪了
+                for (var i = 0; i < allItems.length; i++) {
+                    if (isMemoVisible(allItems[i])) {
+                        (function (el) {
+                            el.classList.add('memo-flash');
+                            setTimeout(function () { el.classList.remove('memo-flash'); }, 2400);
+                        })(allItems[i]);
+                        break;
+                    }
+                }
+            }
+
+            if (activeDate && scrollToList !== false) {
+                var tools = document.getElementById('diary-tools');
+                if (tools) tools.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        /** 回到最新：清空搜索、日期和展开进度 */
+        function resetView() {
+            activeDate = '';
+            activeQuery = '';
+            var search = document.getElementById('diary-search');
+            var dateInput = document.getElementById('diary-date');
+            if (search) search.value = '';
+            if (dateInput) dateInput.value = '';
+            visibleDayCount = MEMO_DAYS_PER_PAGE;
+            setHash('');
+            applyFilters();
+            var tools = document.getElementById('diary-tools');
+            if (tools) tools.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         // ---------- 渲染 ----------
+        function memoTime(s) {
+            var m = /T(\d{2}:\d{2})/.exec(s) || /[ ](\d{2}:\d{2})/.exec(s);
+            return m ? m[1] : '';
+        }
+
+        function isYmd(s) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+            var y = parseInt(s.slice(0, 4), 10);
+            var m = parseInt(s.slice(5, 7), 10);
+            var d = parseInt(s.slice(8, 10), 10);
+            var dt = new Date(y, m - 1, d);
+            return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+        }
+
+        function formatDay(date) {
+            if (!isYmd(date)) return date;
+            return date.slice(0, 4) + ' 年 ' + parseInt(date.slice(5, 7), 10) +
+                ' 月 ' + parseInt(date.slice(8, 10), 10) + ' 日';
+        }
+
+        function weekdayLabel(date) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+            var d = new Date(date + 'T00:00:00');
+            return isNaN(d.getTime()) ? '' : '周' + DAYS[d.getDay()];
+        }
+
         function renderDiary(data) {
             var memos = (data && data.memos) ? data.memos.slice() : [];
             memos.sort(function (a, b) {
                 return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
             });
 
-            var html = '';
+            var groups = [];
+            var groupIndex = {};
+            diaryDates = {};
+
             memos.forEach(function (m) {
-                var date = String(m.createdAt || '').slice(0, 10);
+                var raw = String(m.createdAt || '');
+                var date = raw.slice(0, 10) || '未知日期';
+                var hour = memoTime(raw);
                 // Gridea 的 memo 本来就带 tags 字段，只是原来这页没渲染
                 var tags = (m.tags && m.tags.length)
                     ? '<span class="memo-tags">' + m.tags.map(function (t) {
-                        return '<span class="memo-tag">' + esc(String(t)) + '</span>';
+                        return '<button type="button" class="memo-tag" data-tag="' +
+                            esc(String(t)) + '">' + esc(String(t)) + '</button>';
                     }).join('') + '</span>'
                     : '';
-                html += '<div class="memo-item" data-created="' + esc(date) + '">' +
+                var head = (hour || tags)
+                    ? '<div class="memo-head">' +
+                        (hour ? '<time class="memo-time">' + esc(hour) + '</time>' : '') +
+                        tags + '</div>'
+                    : '';
+                var item = '<div class="memo-item" data-created="' + esc(date) +
+                    '" data-id="' + esc(String(m.id || '')) + '">' +
+                    head +
                     '<div class="memo-body"><div class="memo-content">' +
                     renderMarkdown(m.content || '') +
                     '</div></div>' +
-                    '<div class="memo-meta"><time>' + esc(date) + '</time>' + tags + '</div></div>';
+                    '<div class="memo-actions"></div></div>';
+
+                if (groupIndex[date] == null) {
+                    groupIndex[date] = groups.length;
+                    groups.push({ date: date, items: [] });
+                }
+                groups[groupIndex[date]].items.push(item);
+                if (date !== '未知日期') diaryDates[date] = true;
             });
 
+            // 同一天内从早到晚：计划在上、反馈在下；跨天仍然最新的日期在前
+            groups.forEach(function (g) { g.items.reverse(); });
+
+            var html = groups.map(function (g) {
+                return '<section class="memo-day" data-date="' + esc(g.date) + '">' +
+                    '<header class="memo-day__head">' +
+                    '<span class="memo-day__date">' + esc(formatDay(g.date)) + '</span>' +
+                    '<span class="memo-day__week">' + esc(weekdayLabel(g.date)) + '</span>' +
+                    '<span class="memo-day__count">' + g.items.length + ' 条</span>' +
+                    '</header>' +
+                    '<div class="memo-day__items">' + g.items.join('') + '</div>' +
+                    '</section>';
+            }).join('');
+
             var list = document.getElementById('memos-list');
-            list.innerHTML = html || '<p class="memos-empty">还没有日记</p>';
+            list.innerHTML = html;
 
-            allItems = Array.prototype.slice.call(document.querySelectorAll('.memo-item'));
+            allItems = Array.prototype.slice.call(list.querySelectorAll('.memo-item'));
+            memoDays = Array.prototype.slice.call(list.querySelectorAll('.memo-day'));
 
-            buildHeatmap();
-            // 必须赶在窗口收起之前做：display:none 的元素 scrollHeight 是 0，
-            // 那样窗口外的长条目永远拿不到「展开全文」按钮
+            // 先全部显示一遍，让「展开全文」能正确量高度；之后再按 30 天收起
             wireCollapse();
-            showWindow(0);   // 默认就是最新的 5 条
+            visibleDayCount = MEMO_DAYS_PER_PAGE;
+
+            var meta = document.getElementById('heatmap-toggle-meta');
+            if (meta) {
+                var firstDate = Object.keys(diaryDates).sort()[0];
+                meta.textContent = allItems.length
+                    ? allItems.length + ' 条' + (firstDate ? ' · ' + firstDate + ' 起' : '')
+                    : '';
+            }
+
+            var block = document.getElementById('heatmap-block');
+            if (block) block.style.display = allItems.length ? '' : 'none';
+
+            // 地址栏带了 #YYYY-MM-DD，解锁后直接落到那天
+            var hashDate = '';
+            try { hashDate = location.hash.replace(/^#/, ''); } catch (e) { /* 忽略 */ }
+            if (isYmd(hashDate)) {
+                activeDate = hashDate;
+                var dateInput = document.getElementById('diary-date');
+                if (dateInput) dateInput.value = hashDate;
+                if (calData && calMonth) {
+                    calMonth = {
+                        y: parseInt(hashDate.slice(0, 4), 10),
+                        m: parseInt(hashDate.slice(5, 7), 10) - 1
+                    };
+                }
+            } else {
+                activeDate = '';
+            }
+
+            // 日历日头的「有日记」小点在 renderCalendar 里读 diaryDates
+            if (calData && calMonth) renderCalendar();
+
+            applyFilters();
         }
 
         // ---------- GitHub 风格热力图 ----------
+        var heatmapBuilt = false;
+
+        function setHeatmapOpen(open) {
+            var panel = document.getElementById('heatmap-panel');
+            var btn = document.getElementById('heatmap-toggle');
+            var arrow = document.getElementById('heatmap-toggle-arrow');
+            if (!panel || !btn) return;
+            panel.style.display = open ? '' : 'none';
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (arrow) arrow.textContent = open ? '▾' : '▸';
+            if (open && !heatmapBuilt) {
+                heatmapBuilt = true;
+                buildHeatmap();
+            }
+        }
+
         function fmtYmd(d) {
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
                 '-' + String(d.getDate()).padStart(2, '0');
@@ -755,7 +1006,7 @@
             var heatmapData = {};
             allItems.forEach(function (item) {
                 var d = item.getAttribute('data-created');
-                if (d) {
+                if (d && isYmd(d)) {
                     var k = d.slice(0, 10);
                     heatmapData[k] = (heatmapData[k] || 0) + 1;
                 }
@@ -848,18 +1099,21 @@
             html += '</table>';
             root.innerHTML = html;
 
-            // 点了有日记的格子就跳到那天
+            // 点了有日记的格子就只看那天
             root.onclick = function (ev) {
                 var td = ev.target;
                 if (!td || td.tagName !== 'TD' || !td.classList.contains('has-data')) return;
                 var d = td.getAttribute('data-date');
-                if (d) jumpToDate(d);
+                if (d) {
+                    selectDate(d, true);
+                    setHeatmapOpen(false);
+                }
             };
 
             var total = document.getElementById('heatmap-total');
             if (total) {
                 total.textContent = '共 ' + allItems.length + ' 条日记' +
-                    (dates.length ? ' · ' + dates[0] + ' 起' : '') + ' · 点格子看那天的 5 条';
+                    (dates.length ? ' · ' + dates[0] + ' 起' : '') + ' · 点格子只看那天';
             }
 
             buildYearNav(weeks);
@@ -918,6 +1172,14 @@
                 })(btns[i]);
             }
         }
+
+        (function wireHeatmapToggle() {
+            var btn = document.getElementById('heatmap-toggle');
+            if (!btn) return;
+            btn.addEventListener('click', function () {
+                setHeatmapOpen(btn.getAttribute('aria-expanded') !== 'true');
+            });
+        })();
 
         // ---------- 长内容折叠 ----------
         function wireCollapse() {
@@ -1068,9 +1330,47 @@
                 if (idx >= 0 && idx < counts.length) { counts[idx]++; logged++; }
             }
 
-            el.textContent = states.map(function (s, i) {
-                return s.name + ' ' + counts[i] + 'h';
-            }).join(' · ') + ' · 已记 ' + logged + ' / ' + cells.length + ' 格';
+            if (!cells.length || !logged) {
+                el.innerHTML = '<span class="cal-summary__main">本月还没记录</span>';
+                return;
+            }
+
+            var pct = Math.round(logged / cells.length * 100);
+            el.innerHTML = '<span class="cal-summary__main">已记 ' + pct + '%</span>' +
+                '<span class="cal-summary__detail"> · ' +
+                states.map(function (s, i) {
+                    return esc(s.name) + ' ' + counts[i] + 'h';
+                }).join(' · ') + '</span>';
+        }
+
+        /** 这一天有没有真正涂过格子（整行 -1 不算） */
+        function dayHasLogged(dateKey) {
+            var row = calRow(dateKey);
+            for (var i = 0; i < row.length; i++) {
+                if (row[i] >= 0) return true;
+            }
+            return false;
+        }
+
+        /** 这个月有没有任何一天真正涂过格子 */
+        function monthHasData(y, m) {
+            var days = calDaysInMonth(y, m);
+            for (var d = 1; d <= days; d++) {
+                if (dayHasLogged(calDateKey(y, m, d))) return true;
+            }
+            return false;
+        }
+
+        /** 最后一个有记录的月份；用来给只读页面找默认月、空月份的「去看」按钮 */
+        function latestCalMonth() {
+            var keys = Object.keys((calData && calData.days) || {}).sort();
+            for (var i = keys.length - 1; i >= 0; i--) {
+                var k = keys[i];
+                if (/^\d{4}-\d{2}-\d{2}$/.test(k) && dayHasLogged(k)) {
+                    return { y: parseInt(k.slice(0, 4), 10), m: parseInt(k.slice(5, 7), 10) - 1 };
+                }
+            }
+            return null;
         }
 
         function renderCalendar() {
@@ -1086,14 +1386,47 @@
             if (monthEl) monthEl.textContent = y + ' 年 ' + (m + 1) + ' 月';
 
             var rows = [];
-            for (var d = 1; d <= days; d++) rows.push(calRow(calDateKey(y, m, d)));
+            var logged = 0;
+            for (var d = 1; d <= days; d++) {
+                var row = calRow(calDateKey(y, m, d));
+                rows.push(row);
+                for (var hh = 0; hh < CAL_HOURS; hh++) {
+                    if (row[hh] >= 0) logged++;
+                }
+            }
+
+            // 线上只读：这个月没有时间块就不要再铺 744 个灰格
+            if (!EDIT_MODE && !logged) {
+                var latest = latestCalMonth();
+                var label = latest && (latest.y !== y || latest.m !== m)
+                    ? ' · <button type="button" class="cal-empty__link" id="cal-goto-latest">去看 ' +
+                        latest.y + ' 年 ' + (latest.m + 1) + ' 月</button>'
+                    : '';
+                grid.innerHTML = '<div class="cal-empty">' + y + ' 年 ' + (m + 1) +
+                    ' 月还没有时间块记录。' + label + '</div>';
+                var goto = document.getElementById('cal-goto-latest');
+                if (goto) {
+                    goto.addEventListener('click', function () {
+                        var target = latestCalMonth();
+                        if (target) { calMonth = target; renderCalendar(); }
+                    });
+                }
+                renderCalLegend();
+                renderCalSummary();
+                return;
+            }
 
             var html = '<table><thead><tr><th class="cal-hour"></th>';
             for (var d2 = 1; d2 <= days; d2++) {
+                var dayKey = calDateKey(y, m, d2);
                 var wd = new Date(y, m, d2).getDay();
                 html += '<th class="cal-day' +
-                    (calDateKey(y, m, d2) === todayKey ? ' is-today' : '') +
-                    (wd === 0 || wd === 6 ? ' is-weekend' : '') + '">' + d2 + '</th>';
+                    (dayKey === todayKey ? ' is-today' : '') +
+                    (wd === 0 || wd === 6 ? ' is-weekend' : '') +
+                    (diaryDates[dayKey] ? ' has-diary' : '') +
+                    '" data-day="' + dayKey +
+                    '" title="' + (diaryDates[dayKey] ? '有日记，点击只看这天' : '点击只看这天') +
+                    '">' + d2 + '</th>';
             }
             html += '</tr></thead><tbody>';
 
@@ -1331,6 +1664,16 @@
             });
         }
 
+        function setCalendarOpen(open) {
+            var block = document.getElementById('calendar-block');
+            if (!block) return;
+            block.classList.toggle('is-collapsed', !open);
+            var toggle = document.getElementById('cal-toggle');
+            if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            var arrow = document.getElementById('cal-toggle-arrow');
+            if (arrow) arrow.textContent = open ? '▾' : '▸';
+        }
+
         function setupCalendar(data) {
             calData = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
             if (!Array.isArray(calData.states) || !calData.states.length) {
@@ -1341,13 +1684,26 @@
             }
 
             injectCalColors();
-            if (!calMonth) {
+
+            if (activeDate && isYmd(activeDate)) {
+                calMonth = {
+                    y: parseInt(activeDate.slice(0, 4), 10),
+                    m: parseInt(activeDate.slice(5, 7), 10) - 1
+                };
+            } else if (!calMonth) {
                 var now = new Date();
                 calMonth = { y: now.getFullYear(), m: now.getMonth() };
+                // 线上只读：当月没数据就落在最后一个有记录的月份
+                if (!EDIT_MODE && !monthHasData(calMonth.y, calMonth.m)) {
+                    var latest = latestCalMonth();
+                    if (latest) calMonth = latest;
+                }
             }
 
             var block = document.getElementById('calendar-block');
             if (block) block.style.display = '';
+            // 本地是来涂格子的，直接展开；线上保持收起
+            if (EDIT_MODE) setCalendarOpen(true);
             renderCalendar();
             if (EDIT_MODE) wireCalEditor();
         }
@@ -1389,6 +1745,28 @@
             var next = document.getElementById('cal-next');
             if (prev) prev.addEventListener('click', function () { calShiftMonth(-1); });
             if (next) next.addEventListener('click', function () { calShiftMonth(1); });
+
+            var today = document.getElementById('cal-today');
+            if (today) today.addEventListener('click', function () {
+                var now = new Date();
+                calMonth = { y: now.getFullYear(), m: now.getMonth() };
+                renderCalendar();
+            });
+
+            var block = document.getElementById('calendar-block');
+            var toggle = document.getElementById('cal-toggle');
+            if (toggle) toggle.addEventListener('click', function () {
+                setCalendarOpen(block && block.classList.contains('is-collapsed'));
+            });
+
+            // 日头（不是格子）点了就只看那天的日记
+            var grid = document.getElementById('cal-grid');
+            if (grid) grid.addEventListener('click', function (ev) {
+                var th = ev.target && ev.target.closest ? ev.target.closest('th.cal-day') : null;
+                if (!th) return;
+                var day = th.getAttribute('data-day');
+                if (day) selectDate(day, true);
+            });
         })();
 
         // ---------- 解锁 / 锁定 ----------
@@ -1433,6 +1811,8 @@
                     say('');
                     showDiary(parsePayload(text), text, env, sessionKey);
                     if (input) input.value = '';
+                    // 评论是附加功能：挂自己的 promise 链，出错只留一行提示
+                    try { initComments(passphrase); } catch (e) { /* 忽略 */ }
                 })
                 .catch(function (err) {
                     say(describeFailure(err));
@@ -1453,7 +1833,13 @@
         var lockBtn = document.getElementById('diary-lock-btn');
         if (lockBtn) {
             lockBtn.addEventListener('click', function () {
-                try { sessionStorage.removeItem(SESSION_KEY); } catch (e) { /* 忽略 */ }
+                try {
+                    sessionStorage.removeItem(SESSION_KEY);
+                    sessionStorage.removeItem(CKEY_KEY);
+                    sessionStorage.removeItem(CKEY_KEY + '.token');
+                    sessionStorage.removeItem(MYCOMMENTS_KEY);
+                    sessionStorage.removeItem(DELCOMMENTS_KEY);
+                } catch (e) { /* 忽略 */ }
                 window.location.reload();
             });
         }
@@ -1486,6 +1872,514 @@
             });
         }
 
+        // ---------- 评论（朋友留言）----------
+        // 整段的原则：评论是附加功能，任何一步失败都只留一行提示，绝不影响日记。
+        // 只给当前可见的日记挂「留言 (N)」，点开才创建输入框。
+        var commentState = {
+            enabled: false,   // 密钥+token 就绪才开
+            busy: false,      // 一次只发一条
+            loaded: false,
+            loading: false,
+            worker: '',
+            key: null,
+            token: '',
+            byEntry: {}       // 日记 id -> [{uuid, iv, ct, ts, e, a, t, mine}]
+        };
+
+        function commentAd(id) {
+            return new TextEncoder().encode(C_AD_PREFIX + id);
+        }
+
+        function commentNote(text) {
+            var note = document.getElementById('memo-comment-note');
+            if (!note) {
+                note = document.createElement('div');
+                note.id = 'memo-comment-note';
+                note.className = 'memo-comment-note';
+                contentPanel.insertBefore(note, contentPanel.firstChild);
+            }
+            note.textContent = text || '';
+            note.style.display = text ? '' : 'none';
+        }
+
+        function loadSideCache(key) {
+            try {
+                var s = sessionStorage.getItem(key);
+                return s ? JSON.parse(s) : null;
+            } catch (e) { return null; }
+        }
+
+        function saveSideCache(key, val) {
+            try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 忽略 */ }
+        }
+
+        function fetchCommentMeta() {
+            return fetch(COMMENT_META_URL + '?t=' + Date.now(), { cache: 'no-store' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('meta-missing');
+                    return res.json().catch(function () { throw new Error('meta-missing'); });
+                })
+                .then(function (meta) {
+                    if (!meta || meta.v !== 1 || typeof meta.worker !== 'string' ||
+                        typeof meta.salt !== 'string' || !Number.isSafeInteger(meta.iter) ||
+                        meta.iter < 10000 || meta.iter > 4000000) {
+                        throw new Error('meta-bad');
+                    }
+                    if (!meta.worker) throw new Error('meta-no-worker');
+                    return meta;
+                });
+        }
+
+        function deriveCommentKey(passphrase, meta) {
+            return crypto.subtle
+                .importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey'])
+                .then(function (km) {
+                    return crypto.subtle.deriveKey({
+                        name: 'PBKDF2',
+                        salt: b64ToBytes(meta.salt),
+                        iterations: meta.iter,
+                        hash: 'SHA-256'
+                    }, km, { name: 'AES-GCM', length: 256 },
+                        true,                     // extractable：要导出来给 HMAC 算 token，也要进会话缓存
+                        ['encrypt', 'decrypt']);
+                });
+        }
+
+        function makeCommentToken(key) {
+            return crypto.subtle.exportKey('raw', key)
+                .then(function (raw) {
+                    return crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+                })
+                .then(function (hmacKey) {
+                    return crypto.subtle.sign('HMAC', hmacKey, new TextEncoder().encode(C_TOKEN_MSG));
+                })
+                .then(hexOf);
+        }
+
+        function rememberCommentKey(key, token) {
+            return crypto.subtle.exportKey('raw', key).then(function (raw) {
+                try {
+                    sessionStorage.setItem(CKEY_KEY, bytesToB64(new Uint8Array(raw)));
+                    sessionStorage.setItem(CKEY_KEY + '.token', token);
+                } catch (e) { /* 无痕模式等，忽略 */ }
+            }).catch(function () { /* 缓存失败不影响使用 */ });
+        }
+
+        /** 解锁成功后调用：有密码，能现推评论密钥 */
+        function initComments(passphrase) {
+            fetchCommentMeta()
+                .then(function (meta) {
+                    commentState.worker = meta.worker.replace(/\/+$/, '');
+                    return deriveCommentKey(passphrase, meta);
+                })
+                .then(function (key) {
+                    return makeCommentToken(key).then(function (token) {
+                        commentState.enabled = true;
+                        commentState.key = key;
+                        commentState.token = token;
+                        rememberCommentKey(key, token);
+                        loadComments();
+                    });
+                })
+                .catch(function (err) {
+                    // 没配置留言（worker 为空 / meta 缺失）属于「没开这个功能」，不弹提示
+                    var m = err && err.message;
+                    if (m === 'meta-missing' || m === 'meta-no-worker' || m === 'meta-bad') return;
+                    commentNote('留言服务暂时连不上，日记不受影响。');
+                });
+        }
+
+        /** 刷新后从会话缓存恢复（这条路径没有密码，密钥是解锁时存下的） */
+        function restoreComments() {
+            var ckeyB64 = null, token = null;
+            try {
+                ckeyB64 = sessionStorage.getItem(CKEY_KEY);
+                token = sessionStorage.getItem(CKEY_KEY + '.token');
+            } catch (e) { /* 忽略 */ }
+            if (!ckeyB64 || !token) return;
+
+            fetchCommentMeta()
+                .then(function (meta) {
+                    commentState.worker = meta.worker.replace(/\/+$/, '');
+                    return crypto.subtle.importKey('raw', b64ToBytes(ckeyB64), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+                })
+                .then(function (key) {
+                    commentState.enabled = true;
+                    commentState.key = key;
+                    commentState.token = token;
+                    loadComments();
+                })
+                .catch(function (err) {
+                    var m = err && err.message;
+                    if (m === 'meta-missing' || m === 'meta-no-worker' || m === 'meta-bad') return;
+                    commentNote('留言服务暂时连不上，日记不受影响。');
+                });
+        }
+
+        /** 拉全部密文、逐条解密、按日记 id 归类 */
+        function loadComments() {
+            if (commentState.loaded || commentState.loading) return;
+            commentState.loading = true;
+
+            fetch(commentState.worker + '/comments?t=' + Date.now(), { cache: 'no-store' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('get-' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    var items = (data && data.items) || [];
+                    var deleted = loadSideCache(DELCOMMENTS_KEY) || [];
+                    var mine = loadSideCache(MYCOMMENTS_KEY) || [];
+                    var byEntry = {};
+                    var bad = 0;
+                    var seen = {};
+                    var chain = Promise.resolve();
+
+                    items.forEach(function (it) {
+                        chain = chain.then(function () {
+                            if (deleted.indexOf(it.id) >= 0) return;
+                            seen[it.id] = true;
+                            return crypto.subtle.decrypt({
+                                name: 'AES-GCM',
+                                iv: b64ToBytes(it.iv),
+                                additionalData: commentAd(it.id)
+                            }, commentState.key, b64ToBytes(it.ct))
+                                .then(function (buf) {
+                                    var m = JSON.parse(new TextDecoder().decode(buf));
+                                    if (!m || typeof m.t !== 'string' || typeof m.e !== 'string') return;
+                                    (byEntry[m.e] = byEntry[m.e] || []).push({
+                                        uuid: it.id, iv: it.iv, ct: it.ct, ts: it.ts,
+                                        e: m.e, a: m.a, t: m.t, mine: false
+                                    });
+                                })
+                                .catch(function () { bad += 1; });
+                        });
+                    });
+
+                    return chain.then(function () {
+                        // 刚发出去的还没出现在 GET 里（KV 有同步延迟），从侧缓存补回来
+                        mine.forEach(function (rec) {
+                            if (seen[rec.uuid] || deleted.indexOf(rec.uuid) >= 0) return;
+                            (byEntry[rec.e] = byEntry[rec.e] || []).push(rec);
+                        });
+                        commentState.byEntry = byEntry;
+                        commentState.loaded = true;
+                        paintVisibleComments();
+                        if (bad) commentNote('有 ' + bad + ' 条留言解不开（可能换过密码）。');
+                    });
+                })
+                .catch(function () {
+                    commentNote('留言服务暂时连不上，日记不受影响。');
+                })
+                .then(function () { commentState.loading = false; });
+        }
+
+        /** 只给当前可见的日记挂「留言 (N)」；没点开之前不建输入框 */
+        function paintVisibleComments() {
+            if (!commentState || !commentState.enabled) return;
+            for (var i = 0; i < allItems.length; i++) {
+                if (isMemoVisible(allItems[i])) paintOneComment(allItems[i]);
+            }
+        }
+
+        function paintOneComment(el) {
+            var memoId = el.getAttribute('data-id');
+            if (!memoId) return;
+
+            var actions = el.querySelector('.memo-actions');
+            if (!actions) {
+                actions = document.createElement('div');
+                actions.className = 'memo-actions';
+                el.appendChild(actions);
+            }
+
+            var toggle = actions.querySelector('.memo-comments-toggle');
+            if (!toggle) {
+                toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'memo-comments-toggle';
+                toggle.addEventListener('click', function () {
+                    toggleCommentBox(el, memoId, toggle);
+                });
+                actions.appendChild(toggle);
+            }
+
+            var count = (commentState.byEntry[memoId] || []).length;
+            toggle.textContent = count ? '留言 (' + count + ')' : '留言';
+
+            var box = el.querySelector('[data-comments="1"]');
+            if (box && box.style.display !== 'none') renderCommentList(box, memoId);
+        }
+
+        function toggleCommentBox(el, memoId, toggle) {
+            var box = el.querySelector('[data-comments="1"]');
+            if (!box) {
+                box = buildCommentBox(memoId);
+                el.appendChild(box);
+                renderCommentList(box, memoId);
+                toggle.classList.add('is-open');
+                return;
+            }
+            var open = box.style.display === 'none';
+            box.style.display = open ? '' : 'none';
+            toggle.classList.toggle('is-open', open);
+            if (open) renderCommentList(box, memoId);
+        }
+
+        function findItemById(memoId) {
+            for (var i = 0; i < allItems.length; i++) {
+                if (allItems[i].getAttribute('data-id') === memoId) return allItems[i];
+            }
+            return null;
+        }
+
+        function refreshCommentBox(memoId) {
+            var el = findItemById(memoId);
+            if (el) paintOneComment(el);
+        }
+
+        function buildCommentBox(memoId) {
+            var box = document.createElement('div');
+            box.className = 'memo-comments';
+            box.setAttribute('data-comments', '1');
+
+            var list = document.createElement('div');
+            list.className = 'memo-comments-list';
+            box.appendChild(list);
+
+            var form = document.createElement('div');
+            form.className = 'memo-comment-form';
+
+            var nick = document.createElement('input');
+            nick.type = 'text';
+            nick.className = 'memo-comment-nick-input';
+            nick.placeholder = '昵称';
+            nick.maxLength = COMMENT_MAX_NICK;
+            try { nick.value = localStorage.getItem(NICK_KEY) || ''; } catch (e) { /* 忽略 */ }
+
+            var text = document.createElement('input');
+            text.type = 'text';
+            text.className = 'memo-comment-text-input';
+            text.placeholder = '写点什么…';
+            text.title = '最多 ' + COMMENT_MAX_TEXT + ' 字';
+            text.maxLength = COMMENT_MAX_TEXT;
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'memo-comment-send';
+            btn.textContent = '留言';
+
+            var status = document.createElement('span');
+            status.className = 'memo-comment-status';
+
+            var send = function () {
+                postComment(memoId, nick.value, text.value, btn, status, function () { text.value = ''; });
+            };
+            btn.addEventListener('click', send);
+            text.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+
+            form.appendChild(nick);
+            form.appendChild(text);
+            form.appendChild(btn);
+            form.appendChild(status);
+            box.appendChild(form);
+            return box;
+        }
+
+        /** 列表内容没变就不重画（否则会把别人正在打的字/焦点冲掉） */
+        function renderCommentList(box, memoId) {
+            var list = box.querySelector('.memo-comments-list');
+            var items = commentState.byEntry[memoId] || [];
+            var sig = items.map(function (c) { return c.uuid; }).join(',');
+            if (list.getAttribute('data-sig') === sig) return;
+            list.setAttribute('data-sig', sig);
+
+            list.textContent = '';
+            if (!items.length) {
+                var empty = document.createElement('div');
+                empty.className = 'memo-comments-empty';
+                empty.textContent = '还没有留言';
+                list.appendChild(empty);
+                return;
+            }
+            items.slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); })
+                .forEach(function (c) { list.appendChild(buildCommentNode(c)); });
+        }
+
+        function buildCommentNode(c) {
+            var wrap = document.createElement('div');
+            wrap.className = 'memo-comment';
+
+            var head = document.createElement('div');
+            head.className = 'memo-comment-head';
+
+            var nick = document.createElement('span');
+            nick.className = 'memo-comment-nick';
+            nick.textContent = c.a || '匿名';
+
+            var time = document.createElement('time');
+            time.className = 'memo-comment-time';
+            time.textContent = fmtCommentTime(c.ts);
+
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'memo-comment-del';
+            del.textContent = '删除';
+            del.title = '删除这条留言';
+            del.addEventListener('click', function () { deleteComment(c, wrap); });
+
+            head.appendChild(nick);
+            head.appendChild(time);
+            head.appendChild(del);
+
+            var text = document.createElement('div');
+            text.className = 'memo-comment-text';
+            text.textContent = c.t;   // 纯文本，天然防注入
+
+            wrap.appendChild(head);
+            wrap.appendChild(text);
+            return wrap;
+        }
+
+        function postComment(memoId, nickRaw, textRaw, btn, status, onOk) {
+            var nick = String(nickRaw || '').trim().slice(0, COMMENT_MAX_NICK) || '匿名';
+            var body = String(textRaw || '').trim();
+            if (!body) { status.textContent = '先写点内容。'; return; }
+            if (body.length > COMMENT_MAX_TEXT) { status.textContent = '太长了，最多 ' + COMMENT_MAX_TEXT + ' 字。'; return; }
+            if (!commentState.enabled) { status.textContent = '留言服务没就绪。'; return; }
+            if (commentState.busy) return;
+            commentState.busy = true;
+            btn.disabled = true;
+            status.textContent = '发送中…';
+
+            try { localStorage.setItem(NICK_KEY, nick); } catch (e) { /* 忽略 */ }
+
+            var id = uuidv4();
+            var iv = crypto.getRandomValues(new Uint8Array(12));   // GCM 的 iv 每次都必须新
+            var payload = new TextEncoder().encode(JSON.stringify({
+                v: 1, e: memoId, a: nick, t: body, ts: Date.now()
+            }));
+
+            crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: commentAd(id) }, commentState.key, payload)
+                .then(function (ct) {
+                    var record = { id: id, iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) };
+                    return fetch(commentState.worker + '/comments', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Token': commentState.token },
+                        body: JSON.stringify(record)
+                    }).then(function (res) {
+                        return res.json().catch(function () { return {}; }).then(function (data) {
+                            if (res.status !== 201) throw new Error('post-' + res.status);
+                            return data || {};
+                        });
+                    });
+                })
+                .then(function (data) {
+                    var rec = {
+                        uuid: id, iv: null, ct: null,
+                        ts: data.ts || Date.now(),   // 用服务端时间，免得两边时钟不一样
+                        e: memoId, a: nick, t: body, mine: true
+                    };
+                    var mine = loadSideCache(MYCOMMENTS_KEY) || [];
+                    mine.push(rec);
+                    saveSideCache(MYCOMMENTS_KEY, mine);
+
+                    var list = commentState.byEntry[memoId] || (commentState.byEntry[memoId] = []);
+                    list.push(rec);
+                    refreshCommentBox(memoId);
+                    status.textContent = '已发出 ✓';
+                    if (onOk) onOk();
+                    setTimeout(function () { status.textContent = ''; }, 3000);
+                })
+                .catch(function (err) {
+                    var m = err && err.message || '';
+                    if (m === 'post-401' || m === 'post-503') status.textContent = '密钥过期了，刷新页面重新解锁。';
+                    else if (m === 'post-429') status.textContent = '发得太快了，等一会儿再试。';
+                    else if (m === 'post-413') status.textContent = '太长了，发不出去。';
+                    else status.textContent = '没发出去（网络或服务问题），再试一次。';
+                })
+                .then(function () {
+                    commentState.busy = false;
+                    btn.disabled = false;
+                });
+        }
+
+        function deleteComment(c, node) {
+            if (!commentState.enabled) return;
+            if (!window.confirm('删除这条留言？')) return;
+            node.style.opacity = '0.4';
+
+            fetch(commentState.worker + '/comments/' + c.uuid, {
+                method: 'DELETE',
+                headers: { 'X-Token': commentState.token }
+            }).then(function (res) {
+                if (res.status === 401 || res.status === 503) throw new Error('auth');
+                if (res.status !== 200) throw new Error('del-' + res.status);
+
+                // 侧缓存：本次会话删过的，从本地列表里先抹掉（KV 读有延迟）
+                var del = loadSideCache(DELCOMMENTS_KEY) || [];
+                if (del.indexOf(c.uuid) < 0) del.push(c.uuid);
+                saveSideCache(DELCOMMENTS_KEY, del);
+
+                var mine = loadSideCache(MYCOMMENTS_KEY) || [];
+                saveSideCache(MYCOMMENTS_KEY, mine.filter(function (m) { return m.uuid !== c.uuid; }));
+
+                for (var k in commentState.byEntry) {
+                    commentState.byEntry[k] = commentState.byEntry[k].filter(function (x) {
+                        return x.uuid !== c.uuid;
+                    });
+                }
+                paintVisibleComments();
+            }).catch(function () {
+                node.style.opacity = '';
+                window.alert('没删掉（网络或服务问题）。');
+            });
+        }
+
+        // ---------- 搜索 / 日期 / 加载更早 / 标签筛选 ----------
+        (function wireDiaryFilters() {
+            var search = document.getElementById('diary-search');
+            var dateInput = document.getElementById('diary-date');
+            var latest = document.getElementById('diary-latest');
+            var more = document.getElementById('memo-load-more');
+            var list = document.getElementById('memos-list');
+
+            if (search) {
+                search.addEventListener('input', function () {
+                    activeQuery = search.value;
+                    applyFilters();
+                });
+            }
+            if (dateInput) {
+                dateInput.addEventListener('change', function () {
+                    selectDate(dateInput.value || '');
+                });
+            }
+            if (latest) latest.addEventListener('click', resetView);
+            if (more) {
+                more.addEventListener('click', function () {
+                    visibleDayCount += MEMO_DAYS_PER_PAGE;
+                    applyFilters();
+                });
+            }
+            if (list) {
+                list.addEventListener('click', function (ev) {
+                    var tag = ev.target && ev.target.closest ? ev.target.closest('.memo-tag') : null;
+                    if (!tag) return;
+                    ev.preventDefault();
+                    var text = tag.getAttribute('data-tag') || '';
+                    activeDate = '';
+                    if (dateInput) dateInput.value = '';
+                    setHash('');
+                    if (search) search.value = text;
+                    activeQuery = text;
+                    applyFilters();
+                    var tools = document.getElementById('diary-tools');
+                    if (tools) tools.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
+        })();
+
         // ---------- 本次会话解过就直接显示，不用再输一遍密码 ----------
         (function restore() {
             var cached = null;
@@ -1514,6 +2408,8 @@
                 })
                 .then(function (text) {
                     showDiary(parsePayload(text), text, env, key);
+                    // 这条路径没有密码，评论密钥用的是解锁时存进 sessionStorage 的那把
+                    try { restoreComments(); } catch (e) { /* 忽略 */ }
                 })
                 .catch(function () {
                     // 重新加密过（换了密码或加了新日记）会让旧密钥失效，

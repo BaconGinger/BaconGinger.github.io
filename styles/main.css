@@ -838,11 +838,38 @@ figure { margin: 1.5em 0; }
 
 .memos-list { margin-top: 8px; }
 
+.memo-day {
+  margin-bottom: 28px;
+}
+
+.memo-day__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--border-color);
+}
+.memo-day__date {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.memo-day__week {
+  font-size: 12px;
+  color: #aaa;
+}
+.memo-day__count {
+  margin-left: auto;
+  font-size: 11px;
+  color: #aaa;
+}
+
 .memo-item {
   position: relative;
-  margin-bottom: 20px;
-  padding: 20px 24px;
-  border-left: 3px solid var(--accent-color);
+  margin-bottom: 14px;
+  padding: 16px 20px;
+  border-left: 2px solid var(--accent-color);
   background: linear-gradient(135deg, rgba(40, 223, 153, 0.03) 0%, rgba(255, 255, 255, 0.8) 100%);
   border-radius: 0 10px 10px 0;
   transition: background 0.2s ease;
@@ -852,6 +879,22 @@ figure { margin: 1.5em 0; }
 }
 
 .memo-hide { display: none; }
+
+.memo-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #aaa;
+}
+.memo-time {
+  font-variant-numeric: tabular-nums;
+  color: #999;
+}
+.memo-head .memo-tags {
+  margin: 0 0 0 auto;
+}
 
 .memo-body {
   max-height: 160px;
@@ -878,38 +921,13 @@ figure { margin: 1.5em 0; }
 }
 
 .memo-tags {
-  margin-top: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.memo-tags .memo-tag {
-  display: inline-block;
-  padding: 1px 10px;
-  font-size: 11px;
-  color: var(--accent-color);
-  background: rgba(40, 223, 153, 0.08);
-  border-radius: 20px;
-  border: 1px solid rgba(40, 223, 153, 0.2);
-}
-
-.memo-meta {
-  margin-top: 10px;
-  font-size: 12px;
-  color: #aaa;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* 日记标签：日期在左，标签靠右 */
-.memo-tags {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
 .memo-tag {
+  font-family: inherit;
   padding: 1px 9px;
   font-size: 11px;
   line-height: 1.7;
@@ -917,6 +935,31 @@ figure { margin: 1.5em 0; }
   background: rgba(40, 223, 153, 0.1);
   border: 1px solid rgba(40, 223, 153, 0.28);
   border-radius: 20px;
+  cursor: pointer;
+}
+.memo-tag:hover {
+  background: rgba(40, 223, 153, 0.18);
+}
+
+.memo-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.memo-actions:empty { display: none; }
+
+.memo-comments-toggle {
+  font-family: inherit;
+  padding: 0;
+  font-size: 12px;
+  color: #999;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.memo-comments-toggle:hover,
+.memo-comments-toggle.is-open {
+  color: var(--accent-color);
 }
 
 .memo-expand-btn {
@@ -931,41 +974,314 @@ figure { margin: 1.5em 0; }
 }
 .memo-expand-btn:hover { text-decoration: underline; }
 
-.memo-pagination {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 24px;
-}
-.memo-pagination a {
-  padding: 6px 16px;
+.memo-load-more {
+  display: block;
+  margin: 4px auto 0;
+  padding: 8px 24px;
+  font-family: inherit;
   font-size: 13px;
   color: var(--accent-color);
+  background: none;
   border: 1px solid rgba(40, 223, 153, 0.3);
   border-radius: 20px;
   cursor: pointer;
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s;
 }
-.memo-pagination a:hover {
-  background: rgba(40, 223, 153, 0.1);
-  color: #1a9f6b;
-}
-.memo-pagination .disabled {
-  opacity: 0.3;
-  pointer-events: none;
-}
-.memo-page-info {
-  font-size: 12px;
-  color: #999;
-  display: flex;
-  align-items: center;
-}
+.memo-load-more:hover { background: rgba(40, 223, 153, 0.1); }
 
 .memos-empty {
   text-align: center;
   color: #999;
   padding: 40px 0;
+}
+
+/* --- 日记顶部工具条 / 搜索 --- */
+
+/* .mod-post 原来的 overflow:auto 会让内部 sticky 失效；日记页单独放开 */
+.mod-post--memos { overflow: visible; }
+
+.diary-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 12px;
+  margin-bottom: 4px;
+  position: sticky;
+  top: var(--memo-head-h, 57px);
+  z-index: 40;
+  background: var(--bg-color);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.diary-bar__status {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+.diary-bar__spacer { flex: 1; }
+.diary-bar__btn {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 3px 12px;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.diary-bar__btn:hover {
+  color: var(--accent-color);
+  border-color: rgba(40, 223, 153, 0.4);
+}
+.diary-bar__btn--accent {
+  color: var(--accent-color);
+  border-color: rgba(40, 223, 153, 0.4);
+}
+
+.diary-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 8px;
+  /* 站点头 + 吸顶工具条，scrollIntoView 时别压在它们下面 */
+  scroll-margin-top: 104px;
+}
+.diary-search,
+.diary-date {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 7px 11px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  outline: none;
+}
+.diary-search {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.diary-search:focus,
+.diary-date:focus { border-color: var(--accent-color); }
+.diary-tool-btn {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 7px 14px;
+  color: var(--accent-color);
+  background: none;
+  border: 1px solid rgba(40, 223, 153, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.diary-tool-btn:hover { background: rgba(40, 223, 153, 0.1); }
+
+.diary-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #999;
+}
+.diary-filter button {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 0;
+  color: var(--accent-color);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.diary-filter button:hover { text-decoration: underline; }
+
+/* --- 可收起的日记足迹 --- */
+
+.heatmap-block {
+  margin-top: 40px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  scroll-margin-top: 104px;
+}
+.heatmap-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-color);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+.heatmap-toggle:hover { color: var(--accent-color); }
+.heatmap-toggle__arrow { color: var(--accent-color); }
+.heatmap-toggle__meta {
+  margin-left: auto;
+  font-size: 11px;
+  color: #999;
+}
+.heatmap-panel { padding-top: 12px; }
+
+/* --- 可收起的时间块 --- */
+
+.cal-block {
+  margin-top: 40px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  scroll-margin-top: 104px;
+}
+.cal-block.is-collapsed .cal-head { margin-bottom: 0; }
+.cal-block.is-collapsed .cal-body { display: none; }
+.cal-block.is-collapsed .cal-nav-btn { display: none; }
+.cal-block.is-collapsed .cal-summary { margin-left: auto; width: auto; }
+.cal-block.is-collapsed .cal-summary__detail { display: none; }
+.cal-toggle {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 0;
+  color: var(--text-color);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.cal-toggle:hover { color: var(--accent-color); }
+.cal-toggle__arrow { color: var(--accent-color); margin-right: 2px; }
+.cal-summary__detail { color: #bbb; }
+.cal-empty {
+  padding: 22px 8px 10px;
+  font-size: 13px;
+  color: #999;
+  text-align: center;
+}
+.cal-empty__link {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 0;
+  color: var(--accent-color);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.cal-empty__link:hover { text-decoration: underline; }
+
+/* 日历日头上的「这天有日记」小点 */
+.cal-grid th.cal-day.has-diary { position: relative; }
+.cal-grid th.cal-day.has-diary::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: var(--accent-color);
+}
+
+/* --- 日记留言（评论）--- */
+
+.memo-comments {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 13px;
+}
+
+.memo-comments-empty {
+  color: #aaa;
+  font-size: 12px;
+  padding: 2px 0 6px;
+}
+
+.memo-comment {
+  padding: 4px 0;
+  transition: opacity 0.2s ease;
+}
+
+.memo-comment-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.memo-comment-nick {
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+.memo-comment-time {
+  color: #aaa;
+  font-size: 12px;
+}
+
+.memo-comment-del {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: #bbb;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.memo-comment-del:hover { color: #e05a5a; }
+
+.memo-comment-text {
+  margin-top: 2px;
+  line-height: 1.7;
+  color: #555;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.memo-comment-form {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.memo-comment-nick-input,
+.memo-comment-text-input {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 16px;   /* 小于 16px 时 iPhone 聚焦输入框会自动放大页面 */
+  background: #fff;
+  color: #444;
+  outline: none;
+}
+.memo-comment-nick-input { width: 76px; flex: none; }
+.memo-comment-text-input { flex: 1; min-width: 0; }
+.memo-comment-nick-input:focus,
+.memo-comment-text-input:focus { border-color: var(--accent-color); }
+
+.memo-comment-send {
+  flex: none;
+  border: 1px solid var(--accent-color);
+  background: var(--accent-color);
+  color: #fff;
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.memo-comment-send:disabled { opacity: 0.6; cursor: default; }
+
+.memo-comment-status {
+  flex: none;
+  align-self: center;
+  color: #999;
+  font-size: 12px;
+}
+
+.memo-comment-note {
+  color: #b98a2c;
+  font-size: 12px;
+  margin-bottom: 8px;
 }
 
 /* --- 日记解锁面板 --- */
@@ -1029,26 +1345,6 @@ figure { margin: 1.5em 0; }
   margin: 12px 0 0;
   font-size: 0.9em;
   opacity: 0.75;
-}
-
-.diary-actions {
-  margin-top: 24px;
-  text-align: right;
-}
-
-.diary-actions__sep {
-  margin: 0 8px;
-  opacity: 0.35;
-}
-
-.diary-lock__link {
-  font-size: 0.9em;
-  opacity: 0.55;
-}
-
-.diary-lock__link:hover {
-  opacity: 1;
-  color: var(--accent-color);
 }
 
 /* ==========================================================================
@@ -1355,6 +1651,20 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
 .dark-theme .heatmap-day-label { color: #666; }
 .dark-theme .heatmap-year-label { color: #999; }
 .dark-theme .heatmap-nav button { color: var(--accent-color); }
+.dark-theme .diary-bar { border-bottom-color: var(--dark-border); background: var(--dark-bg); }
+.dark-theme .diary-bar__btn { border-color: var(--dark-border); color: var(--dark-muted); }
+.dark-theme .diary-bar__btn--accent { color: var(--accent-color); border-color: rgba(40, 223, 153, 0.4); }
+.dark-theme .diary-search,
+.dark-theme .diary-date { border-color: var(--dark-border); color: var(--dark-text); }
+.dark-theme .diary-date { color-scheme: dark; }
+.dark-theme .diary-filter { color: var(--dark-muted); }
+.dark-theme .heatmap-block,
+.dark-theme .cal-block { border-top-color: var(--dark-border); }
+.dark-theme .heatmap-toggle,
+.dark-theme .cal-toggle { color: var(--dark-text); }
+.dark-theme .heatmap-toggle__meta { color: var(--dark-muted); }
+.dark-theme .cal-summary__detail { color: #666; }
+.dark-theme .cal-empty { color: var(--dark-muted); }
 .dark-theme .memo-item.memo-flash { animation-name: memo-flash-dark; }
 @keyframes memo-flash-dark {
   0%, 45% { box-shadow: 0 0 0 3px rgba(40, 223, 153, 0.5); }
@@ -1372,11 +1682,16 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
 .dark-theme .cal-note-pop__head { color: #777; }
 .dark-theme .cal-note-pop__hint { color: #666; }
 
-.dark-theme .heatmap-wrap td.cell[data-level="0"] { background: #161b22 !important; }
-.dark-theme .heatmap-wrap td.cell[data-level="1"] { background: #0e4429 !important; }
-.dark-theme .heatmap-wrap td.cell[data-level="2"] { background: #006d32 !important; }
-.dark-theme .heatmap-wrap td.cell[data-level="3"] { background: #28df99 !important; }
-.dark-theme .heatmap-wrap td.cell[data-level="4"] { background: #39d353 !important; }
+.dark-theme .heatmap-wrap td.cell[data-level="0"],
+.dark-theme .heatmap-legend-cell[data-level="0"] { background: #161b22 !important; }
+.dark-theme .heatmap-wrap td.cell[data-level="1"],
+.dark-theme .heatmap-legend-cell[data-level="1"] { background: #0e4429 !important; }
+.dark-theme .heatmap-wrap td.cell[data-level="2"],
+.dark-theme .heatmap-legend-cell[data-level="2"] { background: #006d32 !important; }
+.dark-theme .heatmap-wrap td.cell[data-level="3"],
+.dark-theme .heatmap-legend-cell[data-level="3"] { background: #28df99 !important; }
+.dark-theme .heatmap-wrap td.cell[data-level="4"],
+.dark-theme .heatmap-legend-cell[data-level="4"] { background: #39d353 !important; }
 
 .dark-theme .memo-item {
   background: linear-gradient(135deg, rgba(40, 223, 153, 0.06) 0%, rgba(41, 42, 45, 0.8) 100%);
@@ -1385,7 +1700,14 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
   background: linear-gradient(135deg, rgba(40, 223, 153, 0.1) 0%, rgba(41, 42, 45, 0.9) 100%);
 }
 .dark-theme .memo-content { color: var(--dark-text); }
-.dark-theme .memo-meta    { color: #666; }
+.dark-theme .memo-day__head { border-bottom-color: var(--dark-border); }
+.dark-theme .memo-day__week,
+.dark-theme .memo-day__count { color: var(--dark-muted); }
+.dark-theme .memo-head { color: var(--dark-muted); }
+.dark-theme .memo-time { color: var(--dark-muted); }
+.dark-theme .memo-comments-toggle { color: var(--dark-muted); }
+.dark-theme .memo-comments-toggle:hover,
+.dark-theme .memo-comments-toggle.is-open { color: var(--accent-color); }
 .dark-theme .memo-tag {
   background: rgba(40, 223, 153, 0.14);
   border-color: rgba(40, 223, 153, 0.35);
@@ -1393,6 +1715,23 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
 .dark-theme .memo-body.collapsed::after {
   background: linear-gradient(transparent, rgba(41, 42, 45, 0.95));
 }
+
+.dark-theme .memo-comments { border-top-color: var(--dark-border); }
+.dark-theme .memo-comments-empty,
+.dark-theme .memo-comment-time,
+.dark-theme .memo-comment-status { color: var(--dark-muted); }
+.dark-theme .memo-comment-text { color: var(--dark-text); }
+.dark-theme .memo-comment-del { color: var(--dark-muted); }
+.dark-theme .memo-comment-del:hover { color: #e05a5a; }
+.dark-theme .memo-comment-nick-input,
+.dark-theme .memo-comment-text-input {
+  background: var(--dark-bg);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+.dark-theme .memo-comment-nick-input:focus,
+.dark-theme .memo-comment-text-input:focus { border-color: var(--accent-color); }
+.dark-theme .memo-comment-note { color: #d0a44c; }
 
 /* ==========================================================================
    Responsive
@@ -1415,6 +1754,11 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
   .cal-grid th.cal-day { min-width: 9px; font-size: 9px; }
   .cal-grid th.cal-hour { width: 16px; min-width: 16px; font-size: 9px; }
   .cal-summary { margin-left: 0; width: 100%; }
+  /* 小于 16px 时 iOS 聚焦输入框会放大页面 */
+  .diary-search,
+  .diary-date { font-size: 16px; }
+  .memo-item { padding: 14px 16px; }
+  .memo-day__date { font-size: 14px; }
   .footer {
     width: 100%;
     font-size: 12px;
