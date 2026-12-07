@@ -839,15 +839,19 @@ figure { margin: 1.5em 0; }
 .memos-list { margin-top: 8px; }
 
 .memo-day {
-  margin-bottom: 28px;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border-left: 2px solid var(--accent-color);
+  background: linear-gradient(135deg, rgba(40, 223, 153, 0.03) 0%, rgba(255, 255, 255, 0.8) 100%);
+  border-radius: 0 10px 10px 0;
 }
 
 .memo-day__head {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 2px 0 8px;
-  margin-bottom: 12px;
+  padding: 0 0 8px;
+  margin-bottom: 2px;
   border-bottom: 1px dashed var(--border-color);
 }
 .memo-day__date {
@@ -867,24 +871,22 @@ figure { margin: 1.5em 0; }
 
 .memo-item {
   position: relative;
-  margin-bottom: 14px;
-  padding: 16px 20px;
-  border-left: 2px solid var(--accent-color);
-  background: linear-gradient(135deg, rgba(40, 223, 153, 0.03) 0%, rgba(255, 255, 255, 0.8) 100%);
-  border-radius: 0 10px 10px 0;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   transition: background 0.2s ease;
 }
-.memo-item:hover {
-  background: linear-gradient(135deg, rgba(40, 223, 153, 0.06) 0%, rgba(255, 255, 255, 0.9) 100%);
-}
+.memo-item:last-child { border-bottom: none; }
+.memo-item:hover { background: rgba(40, 223, 153, 0.04); }
 
 .memo-hide { display: none; }
 
 .memo-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   font-size: 12px;
   color: #aaa;
 }
@@ -915,10 +917,15 @@ figure { margin: 1.5em 0; }
 
 .memo-content {
   font-size: 14px;
-  line-height: 1.9;
+  line-height: 1.7;
   color: #333;
   word-wrap: break-word;
 }
+.memo-content p {
+  margin: 0 0 8px;
+  line-height: 1.7;
+}
+.memo-content p:last-child { margin-bottom: 0; }
 
 .memo-tags {
   display: inline-flex;
@@ -940,11 +947,23 @@ figure { margin: 1.5em 0; }
 .memo-tag:hover {
   background: rgba(40, 223, 153, 0.18);
 }
+.memo-tag[data-tag="计划"] {
+  background: rgba(40, 223, 153, 0.14);
+  border-color: rgba(40, 223, 153, 0.34);
+}
+.memo-tag[data-tag="反馈"] {
+  color: #7a7f87;
+  background: rgba(0, 0, 0, 0.035);
+  border-color: rgba(0, 0, 0, 0.09);
+}
+.memo-tag[data-tag="反馈"]:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
 
 .memo-actions {
   display: flex;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 .memo-actions:empty { display: none; }
 
@@ -1693,11 +1712,14 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
 .dark-theme .heatmap-wrap td.cell[data-level="4"],
 .dark-theme .heatmap-legend-cell[data-level="4"] { background: #39d353 !important; }
 
-.dark-theme .memo-item {
+.dark-theme .memo-day {
   background: linear-gradient(135deg, rgba(40, 223, 153, 0.06) 0%, rgba(41, 42, 45, 0.8) 100%);
 }
+.dark-theme .memo-item {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
 .dark-theme .memo-item:hover {
-  background: linear-gradient(135deg, rgba(40, 223, 153, 0.1) 0%, rgba(41, 42, 45, 0.9) 100%);
+  background: rgba(40, 223, 153, 0.06);
 }
 .dark-theme .memo-content { color: var(--dark-text); }
 .dark-theme .memo-day__head { border-bottom-color: var(--dark-border); }
@@ -1711,6 +1733,14 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
 .dark-theme .memo-tag {
   background: rgba(40, 223, 153, 0.14);
   border-color: rgba(40, 223, 153, 0.35);
+}
+.dark-theme .memo-tag[data-tag="反馈"] {
+  color: var(--dark-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--dark-border);
+}
+.dark-theme .memo-tag[data-tag="反馈"]:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 .dark-theme .memo-body.collapsed::after {
   background: linear-gradient(transparent, rgba(41, 42, 45, 0.95));
@@ -1757,7 +1787,8 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
   /* 小于 16px 时 iOS 聚焦输入框会放大页面 */
   .diary-search,
   .diary-date { font-size: 16px; }
-  .memo-item { padding: 14px 16px; }
+  .memo-day { padding: 12px 14px; }
+  .memo-item { padding: 9px 0; }
   .memo-day__date { font-size: 14px; }
   .footer {
     width: 100%;
@@ -1774,5 +1805,10 @@ body.dark-theme .theme-toggle-moon { display: inline-block !important; color: #F
   .mod-post__entry p {
     margin-bottom: 2em;
     line-height: 2.4em;
+  }
+  /* 日记条目保持紧凑，不跟着正文的大段距 */
+  .memo-content p {
+    margin-bottom: 8px;
+    line-height: 1.7;
   }
 }
